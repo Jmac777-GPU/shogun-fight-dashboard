@@ -183,24 +183,31 @@
 
 				<div id="students" class="student-grid" aria-live="polite"></div>
 			</section>
-			<section id="graphView" aria-label="Weekly audit graphs" hidden>
+			<section id="graphView" aria-label="Audit graphs" hidden>
 				<p class="graph-status">
-					<span aria-hidden="true">✓</span> Processing complete · Weekly graphs
+					<span aria-hidden="true">✓</span> Processing complete · Audit graphs
 					ready
 				</p>
 
 				<div class="graph-toolbar">
 					<div id="graphSwitchSlot"></div>
-					<div>
+					<div class="graph-period-selector">
+						<label for="graphPeriod">Time period</label>
+						<select id="graphPeriod">
+							<option value="week">Last audit week (Mon–Sat)</option>
+							<option value="30">Last 30 days (Monthly)</option>
+							<option value="90">Last 90 days (Quarterly)</option>
+							<option value="365">Last 365 days (Yearly)</option>
+						</select>
 						<strong id="graphDates"></strong>
-						<small>Last complete audit week</small>
+						<small id="graphPeriodDescription"></small>
 					</div>
 				</div>
 
 				<div class="graph-grid">
 					<article class="graph-card">
-						<h2>Weekly Attendance</h2>
-						<p>Recorded check-ins · Monday–Saturday</p>
+						<h2>Attendance</h2>
+						<p>Recorded check-ins in the selected period</p>
 						<div class="graph-plot">
 							<canvas id="attendanceChart" role="img"></canvas>
 						</div>
@@ -210,7 +217,7 @@
 
 					<article class="graph-card">
 						<h2>Membership Growth</h2>
-						<p>Active accounts and weekly account changes</p>
+						<p>Active accounts and account changes in the selected period</p>
 						<div class="graph-plot">
 							<canvas id="membershipChart" role="img"></canvas>
 						</div>

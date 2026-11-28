@@ -312,6 +312,40 @@ h1 {
 	justify-self: center;
 }
 
+.graph-period-selector {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 8px 10px;
+}
+
+.graph-period-selector label {
+	color: #596575;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.graph-period-selector select {
+	min-height: 34px;
+	padding: 0 10px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+	font-size: 13px;
+}
+
+.graph-period-selector select:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+
+.graph-period-selector strong,
+.graph-period-selector small {
+	grid-column: 1 / -1;
+}
+
 .graph-toolbar small,
 .graph-card small {
 	display: block;
@@ -349,6 +383,10 @@ h1 {
 	margin: 14px 0 20px;
 	color: #596575;
 	font-size: 13px;
+}
+
+.graph-plot[data-empty]::after {
+	content: attr(data-empty);
 }
 
 .graph-stats {

@@ -1,3 +1,5 @@
+import {graphPeriodData} from './graphPeriods.js'
+
 const palette = {
 	Adult: '#409bea',
 	Youth: '#19618b',
@@ -31,18 +33,12 @@ export function lastCompleteWeek(source, now = new Date()) {
 	const growth = source.growth
 	const joins = growth?.createdByDate ?? source.joinsByDate
 	const checkIns = source.attendance
-	const hasWeekData = checkIns && dates.some((day) => checkIns[day])
 
 	return {
 		dates,
-		attendance: hasWeekData
-			? {
-					adult: dates.map((day) => checkIns[day]?.adult ?? 0),
-					youth: dates.map((day) => checkIns[day]?.youth ?? 0)
-				}
-			: null,
+		attendanceByDate: checkIns,
+		joinedByDate: joins,
 		hasAttendanceReport: Boolean(checkIns),
-		joined: joins && dates.map((day) => joins[day] || 0),
 		hasGrowthReport: Boolean(growth),
 		lastActiveCount: growth?.lastActiveCount,
 		undated: growth ? 0 : source.undated,
@@ -57,39 +53,56 @@ export function enableGraphView(week) {
 	const panel = get('graphView')
 	const title = get('page-title')
 	const subtitle = document.querySelector('.page-description')
+	const periodSelector = get('graphPeriod')
+	const periodDescription = get('graphPeriodDescription')
 	const userTitle = title.textContent
 	const userSubtitle = subtitle.textContent
 	const plots = []
 
-	const dates = week.dates.map((day) => new Date(day + 'T12:00:00Z'))
-	const format = (options) =>
-		new Intl.DateTimeFormat('en-US', {timeZone: 'UTC', ...options})
-	const weekday = format({weekday: 'short'})
-	const labels = dates.map((date) => weekday.format(date))
+	let period
+	let labels
 
 	const sum = (values) => values.reduce((total, value) => total + value, 0)
-	const average = (values) => (sum(values) / values.length).toFixed(2)
+	const average = (values, divisor) => (sum(values) / divisor).toFixed(2)
 	const metric = (label, value) =>
 		`<div><dt>${label}</dt><dd>${value ?? '—'}</dd></div>`
 
-	get('graphDates').textContent = format({
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric'
-	}).formatRange(dates[0], dates[dates.length - 1])
+	function updatePeriod() {
+		period = graphPeriodData(week, periodSelector.value)
+		labels = period.labels
+		get('graphDates').textContent = period.rangeLabel
+		periodDescription.textContent =
+			periodSelector.value === 'week'
+				? 'Last complete audit week'
+				: periodSelector.value === '30'
+					? 'Monthly · last 30 days · weekly totals'
+					: periodSelector.value === '90'
+						? 'Quarterly · last 90 days · weekly totals'
+						: 'Yearly · last 365 days · weekly totals'
+	}
+
+	function showCanvasMessage(canvas, message) {
+		canvas.hidden = Boolean(message)
+		if (message) canvas.parentElement.dataset.empty = message
+		else delete canvas.parentElement.dataset.empty
+	}
 
 	function draw(id, series, stacked) {
 		const canvas = get(id)
 		const available = series.filter((item) => Array.isArray(item.values))
 
 		if (!available.length || !window.Chart) {
-			canvas.parentElement.textContent = available.length
-				? 'The chart library could not load.'
-				: week.hasAttendanceReport
-					? 'No check-ins in the uploaded report for this audit week.'
-					: 'Choose an attendance CSV on the upload page to see this graph.'
+			showCanvasMessage(
+				canvas,
+				available.length
+					? 'The chart library could not load.'
+					: week.hasAttendanceReport
+						? 'No check-ins recorded in the selected period.'
+						: 'Choose an attendance CSV on the upload page to see this graph.'
+			)
 			return
 		}
+		showCanvasMessage(canvas, '')
 
 		canvas.setAttribute(
 			'aria-label',
@@ -178,15 +191,21 @@ export function enableGraphView(week) {
 	}
 
 	function render() {
-		const attendance = week.attendance
+		const attendance = period.attendance
 		const totals =
 			attendance &&
 			attendance.adult.map((count, i) => count + attendance.youth[i])
 
 		get('attendanceStats').innerHTML =
-			metric('Daily average', totals && average(totals)) +
-			metric('Adult average', attendance && average(attendance.adult)) +
-			metric('Youth average', attendance && average(attendance.youth))
+			metric('Daily average', totals && average(totals, period.dayCount)) +
+			metric(
+				'Adult average',
+				attendance && average(attendance.adult, period.dayCount)
+			) +
+			metric(
+				'Youth average',
+				attendance && average(attendance.youth, period.dayCount)
+			)
 
 		get('membershipStats').innerHTML =
 			metric(
@@ -195,13 +214,15 @@ export function enableGraphView(week) {
 			) +
 			metric(
 				week.hasGrowthReport ? 'New students' : 'Roster joins',
-				week.joined && sum(week.joined)
+				period.joined && sum(period.joined)
 			) +
 			metric('Churn (full export)', week.lastActiveCount)
 
 		get('attendanceNote').textContent = totals
-			? `${sum(totals)} check-ins across ${dates.length} days.`
-			: 'Daily averages use the six audit days, Monday through Saturday.'
+			? `${sum(totals)} check-ins across ${period.dayCount} days.`
+			: week.hasAttendanceReport
+				? 'No check-ins recorded in the selected period.'
+				: 'Upload an attendance CSV to see check-ins for the selected period.'
 
 		get('membershipNote').textContent = [
 			week.undated
@@ -222,26 +243,38 @@ export function enableGraphView(week) {
 			],
 			true
 		)
-		if (week.joined || week.activeByDay || week.deactivated) {
+		if (period.joined || week.activeByDay || week.deactivated) {
 			draw(
 				'membershipChart',
 				[
 					{label: 'Active', values: week.activeByDay},
 					{
 						label: week.hasGrowthReport ? 'New' : 'Roster joins',
-						values: week.joined
+						values: period.joined
 					},
 					{label: 'Deactivated', values: week.deactivated}
 				],
 				false
 			)
 		} else {
-			get('membershipChart').parentElement.textContent =
+			showCanvasMessage(
+				get('membershipChart'),
 				'Dated membership activity is unavailable in this export.'
+			)
 		}
 	}
 
 	let rendered = false
+	updatePeriod()
+
+	function changePeriod() {
+		updatePeriod()
+		if (!rendered) return
+
+		plots.forEach((chart) => chart.destroy())
+		plots.length = 0
+		render()
+	}
 
 	function switchView(event) {
 		const button = event.target.closest('button[data-view]')
@@ -258,9 +291,9 @@ export function enableGraphView(week) {
 			item.setAttribute('aria-pressed', String(item === button))
 		}
 
-		title.textContent = graphs ? 'Weekly audit graphs' : userTitle
+		title.textContent = graphs ? 'Audit graphs' : userTitle
 		subtitle.textContent = graphs
-			? 'Attendance and membership changes for your weekly review.'
+			? 'Attendance and membership changes for the selected period.'
 			: userSubtitle
 
 		button.focus()
@@ -275,11 +308,13 @@ export function enableGraphView(week) {
 	}
 	toggle.hidden = false
 	toggle.addEventListener('click', switchView)
+	periodSelector.addEventListener('change', changePeriod)
 
 	document.addEventListener(
 		'audit:clear',
 		() => {
 			toggle.removeEventListener('click', switchView)
+			periodSelector.removeEventListener('change', changePeriod)
 			toggle.hidden = true
 			plots.forEach((chart) => chart.destroy())
 			panel.hidden = true
