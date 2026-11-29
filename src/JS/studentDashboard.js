@@ -333,7 +333,7 @@ const sourceFilter = document.querySelector('#sourceFilter')
 const sortStudents = document.querySelector('#sortStudents')
 const resetFilters = document.querySelector('#resetFilters')
 
-const mobileControls = window.matchMedia('(max-width: 720px)')
+const mobileControls = window.matchMedia('(max-width: 768px)')
 const mobileSortSlot = document.querySelector('#mobileSortSlot')
 const desktopSortSlot = document.querySelector('#desktopSortSlot')
 
@@ -463,6 +463,10 @@ studentSearch.addEventListener('input', () => {
 	if (sortStudents.value !== 'name-asc') {
 		activeFilters.push(sortStudents.options[sortStudents.selectedIndex].text)
 	}
+
+	document
+		.querySelector('.student-controls')
+		.classList.toggle('has-active-filters', activeFilters.length > 0)
 
 	document.querySelector('.student-controls__active').textContent =
 		'Active filters: ' +
