@@ -333,6 +333,22 @@ const sourceFilter = document.querySelector('#sourceFilter')
 const sortStudents = document.querySelector('#sortStudents')
 const resetFilters = document.querySelector('#resetFilters')
 
+const mobileControls = window.matchMedia('(max-width: 720px)')
+const mobileSortSlot = document.querySelector('#mobileSortSlot')
+const desktopSortSlot = document.querySelector('#desktopSortSlot')
+
+function positionSortControl() {
+	const slot = mobileControls.matches ? mobileSortSlot : desktopSortSlot
+	slot.append(sortStudents)
+}
+
+mobileControls.addEventListener('change', positionSortControl)
+positionSortControl()
+
+document.querySelectorAll('[data-audit-date]').forEach((element) => {
+	element.textContent = new Date().toLocaleDateString('en-US')
+})
+
 studentSearch.addEventListener('input', () => {
 	document.querySelector('#sortStudentsLabel').textContent =
 		sortStudents.selectedOptions[0].text
