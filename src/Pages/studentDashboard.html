@@ -64,10 +64,20 @@
 
 		<main class="dashboard">
 			<section class="page-heading" aria-labelledby="page-title">
-				<p class="eyebrow">Weekly staff audit</p>
+				<div class="page-heading__meta">
+					<p class="eyebrow">Weekly staff audit</p>
+					<time
+						class="page-heading__date"
+						data-audit-date
+						aria-label="Audit date"
+					></time>
+				</div>
+
 				<h1 id="page-title">Student &amp; prospect results</h1>
+
 				<p class="page-description">
-					Select a student card to expand contact and membership details.
+					Consolidated Jotform submissions and matched Martialytics records —
+					ready for your weekly review.
 				</p>
 			</section>
 
@@ -83,15 +93,31 @@
 				<div class="student-controls">
 					<div class="student-controls__top">
 						<label class="student-controls__search" for="studentSearch">
-							<span class="student-controls__search-icon" aria-hidden="true"
-								>⌕</span
+							<svg
+								class="student-controls__search-icon"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								aria-hidden="true"
 							>
+								<circle cx="10.5" cy="10.5" r="6.5"></circle>
+								<path d="m16 16 4.5 4.5"></path>
+							</svg>
+
 							<input
 								type="search"
 								id="studentSearch"
 								placeholder="Search by student name, guardian name, email, or phone"
 								aria-label="Search by student name, guardian name, email, or phone"
 							/>
+
+							<span
+								class="student-controls__search-placeholder"
+								aria-hidden="true"
+							>
+								Search by student name, guardian name, email, or phone
+							</span>
 						</label>
 
 						<label class="student-controls__status" for="statusFilter">
@@ -116,6 +142,7 @@
 								</optgroup>
 							</select>
 						</label>
+						<div id="mobileSortSlot"></div>
 					</div>
 
 					<div class="student-controls__bottom">
@@ -166,21 +193,36 @@
 						</div>
 
 						<label for="sortStudents" id="sortStudentsLabel">Name A–Z</label>
-						<select id="sortStudents">
-							<button type="button">Sort</button>
+						<div id="desktopSortSlot">
+							<select id="sortStudents">
+								<button type="button">
+									<svg
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										aria-hidden="true"
+									>
+										<path
+											d="M4 6h16M4 12h16M4 18h16M9 3v6M15 9v6M9 15v6"
+										></path>
+									</svg>
+									<span>Sort</span>
+								</button>
 
-							<option value="name-asc" selected>Name A–Z</option>
-							<option value="name-desc">Name Z–A</option>
+								<option value="name-asc" selected>Name A–Z</option>
+								<option value="name-desc">Name Z–A</option>
 
-							<hr />
+								<hr />
 
-							<option value="oldest" data-description="By enrollment date">
-								Oldest
-							</option>
-							<option value="newest" data-description="By enrollment date">
-								Newest
-							</option>
-						</select>
+								<option value="oldest" data-description="By enrollment date">
+									Oldest
+								</option>
+								<option value="newest" data-description="By enrollment date">
+									Newest
+								</option>
+							</select>
+						</div>
 					</div>
 
 					<div class="student-table__head" aria-hidden="true">
@@ -195,24 +237,41 @@
 					<div id="students" class="student-grid" aria-live="polite"></div>
 				</div>
 			</section>
-			<section id="graphView" aria-label="Weekly audit graphs" hidden>
+			<section id="graphView" aria-label="Audit graphs" hidden>
 				<p class="graph-status">
-					<span aria-hidden="true">✓</span> Processing complete · Weekly graphs
+					<span aria-hidden="true">✓</span> Processing complete · Audit graphs
 					ready
 				</p>
 
 				<div class="graph-toolbar">
 					<div id="graphSwitchSlot"></div>
-					<div>
-						<strong id="graphDates"></strong>
-						<small>Last complete audit week</small>
+
+					<div class="graph-period-selector">
+						<div class="graph-period-context">
+							<strong id="graphDates"></strong>
+							<small id="graphPeriodDescription"></small>
+						</div>
+
+						<label for="graphPeriod" class="sr-only">Time Period</label>
+
+						<select
+							id="graphPeriod"
+							aria-describedby="graphDates graphPeriodDescription"
+						>
+							<button type="button">Time Period</button>
+
+							<option value="week" selected>Last audit week (Mon–Sat)</option>
+							<option value="30">Last 30 days (Monthly)</option>
+							<option value="90">Last 90 days (Quarterly)</option>
+							<option value="365">Last 365 days (Yearly)</option>
+						</select>
 					</div>
 				</div>
 
 				<div class="graph-grid">
 					<article class="graph-card">
-						<h2>Weekly Attendance</h2>
-						<p>Recorded check-ins · Monday–Saturday</p>
+						<h2>Attendance</h2>
+						<p>Recorded check-ins in the selected period</p>
 						<div class="graph-plot">
 							<canvas id="attendanceChart" role="img"></canvas>
 						</div>
@@ -222,7 +281,7 @@
 
 					<article class="graph-card">
 						<h2>Membership Growth</h2>
-						<p>Active accounts and weekly account changes</p>
+						<p>Active accounts and account changes in the selected period</p>
 						<div class="graph-plot">
 							<canvas id="membershipChart" role="img"></canvas>
 						</div>

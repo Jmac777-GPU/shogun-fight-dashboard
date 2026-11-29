@@ -102,7 +102,7 @@ function takeSnapshot() {
 		throw new Error('The graphs are not ready to export.')
 	}
 
-	const mobile = matchMedia(`(max-width: ${graphs ? 720 : 900}px)`).matches
+	const mobile = matchMedia('(max-width: 768px)').matches
 
 	const root = source.cloneNode(true)
 	root.hidden = false

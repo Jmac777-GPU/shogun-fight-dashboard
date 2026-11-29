@@ -366,6 +366,22 @@ const sourceFilter = document.querySelector('#sourceFilter')
 const sortStudents = document.querySelector('#sortStudents')
 const resetFilters = document.querySelector('#resetFilters')
 
+const mobileControls = window.matchMedia('(max-width: 768px)')
+const mobileSortSlot = document.querySelector('#mobileSortSlot')
+const desktopSortSlot = document.querySelector('#desktopSortSlot')
+
+function positionSortControl() {
+	const slot = mobileControls.matches ? mobileSortSlot : desktopSortSlot
+	slot.append(sortStudents)
+}
+
+mobileControls.addEventListener('change', positionSortControl)
+positionSortControl()
+
+document.querySelectorAll('[data-audit-date]').forEach((element) => {
+	element.textContent = new Date().toLocaleDateString('en-US')
+})
+
 studentSearch.addEventListener('input', () => {
 	document.querySelector('#sortStudentsLabel').textContent =
 		sortStudents.selectedOptions[0].text
@@ -480,6 +496,10 @@ studentSearch.addEventListener('input', () => {
 	if (sortStudents.value !== 'name-asc') {
 		activeFilters.push(sortStudents.options[sortStudents.selectedIndex].text)
 	}
+
+	document
+		.querySelector('.student-controls')
+		.classList.toggle('has-active-filters', activeFilters.length > 0)
 
 	document.querySelector('.student-controls__active').textContent =
 		'Active filters: ' +
