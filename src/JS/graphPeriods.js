@@ -12,6 +12,17 @@ function sumForPeriod(valuesByDate, buckets) {
 	)
 }
 
+function sumAttendanceForPeriod(attendanceByDate, buckets, group) {
+	if (!attendanceByDate) return null
+
+	return buckets.map((bucket) =>
+		bucket.reduce(
+			(total, date) => total + (attendanceByDate[date]?.[group] || 0),
+			0
+		)
+	)
+}
+
 export function graphPeriodData(week, period) {
 	const dayCount = period === 'week' ? 6 : Number(period)
 	const lastDate = new Date(week.dates[week.dates.length - 1] + 'T12:00:00Z')
@@ -57,23 +68,15 @@ export function graphPeriodData(week, period) {
 		attendance:
 			attendanceDays.length > 0
 				? {
-						adult: sumForPeriod(
-							Object.fromEntries(
-								Object.entries(week.attendanceByDate).map(([date, counts]) => [
-									date,
-									counts.adult
-								])
-							),
-							buckets
+						adult: sumAttendanceForPeriod(
+							week.attendanceByDate,
+							buckets,
+							'adult'
 						),
-						youth: sumForPeriod(
-							Object.fromEntries(
-								Object.entries(week.attendanceByDate).map(([date, counts]) => [
-									date,
-									counts.youth
-								])
-							),
-							buckets
+						youth: sumAttendanceForPeriod(
+							week.attendanceByDate,
+							buckets,
+							'youth'
 						)
 					}
 				: null,
