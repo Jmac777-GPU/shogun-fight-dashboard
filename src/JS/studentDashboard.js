@@ -49,6 +49,7 @@ function renderStudentCard(student) {
 	const personal = student.personal || {}
 	const guardian = personal.guardian
 	const phone = guardian?.phone || personal.studentPhone
+	const email = guardian?.email || personal.studentEmail
 	const family = guardian || personal.household
 	const familyLabel = guardian ? 'Guardian' : 'Household'
 	const martialytics = student.martialytics
@@ -80,25 +81,57 @@ function renderStudentCard(student) {
 	const followUpMessage =
 		"Hi there, this is Shogun Fight Co. We wanted to follow up regarding your trial class you recently completed with us. We would love for you to train with us! Please let us know if there's anything holding you back. We're here for you!"
 
+	const emailSubject = 'Shogun Fight Co. - Trial Class Follow-up'
 	const followUpAction = isJotformTrial
-		? phone
-			? `
+		? `
 			<section class="detail-section follow-up-section" aria-label="Follow-up actions">
 				<h3>Follow-up</h3>
-				<a
-					class="follow-up-button"
-					href="sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(followUpMessage)}"
-					aria-label="Send text message to ${escapeHTML(phone)}"
-				>
-					Send Text
-				</a>
-				<p class="detail-note">Phone: ${escapeHTML(phone)}</p>
-			</section>
-		`
-			: `
-			<section class="detail-section follow-up-section" aria-label="Follow-up actions">
-				<h3>Follow-up</h3>
-				<p class="detail-note">No phone number available for text follow-up.</p>
+
+				${
+					email
+						? `
+					<div class="follow-up-channel follow-up-channel--email">
+						<a
+							class="follow-up-button"
+							href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(followUpMessage)}"
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Send email to ${escapeHTML(email)} (opens email app or new tab)"
+						>
+							Send Email
+						</a>
+						<p class="detail-note">Email: ${escapeHTML(email)}</p>
+					</div>
+				`
+						: ''
+				}
+
+				${
+					phone
+						? `
+					<div class="follow-up-channel follow-up-channel--sms">
+						<a
+							class="follow-up-button"
+							href="sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(followUpMessage)}"
+							aria-label="Send text message to ${escapeHTML(phone)}"
+						>
+							Send Text
+						</a>
+						<p class="detail-note">Phone: ${escapeHTML(phone)}</p>
+					</div>
+				`
+						: ''
+				}
+
+				${
+					!phone && !email
+						? `
+					<p class="detail-note">
+						No contact information available for follow-up.
+					</p>
+				`
+						: ''
+				}
 			</section>
 		`
 		: ''

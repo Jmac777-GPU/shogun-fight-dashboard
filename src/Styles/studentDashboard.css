@@ -598,11 +598,11 @@ h1 {
 }
 
 .follow-up-section {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
 	align-self: start;
-	gap: 10px;
+	gap: 12px 16px;
 	min-width: 0;
 	padding: 14px 16px;
 
@@ -610,10 +610,40 @@ h1 {
 	border-right: 3px solid var(--blue);
 	border-radius: 8px;
 	background: #edf6fd;
+	text-align: left;
+}
+
+.follow-up-section > h3,
+.follow-up-section > .detail-note {
+	grid-column: 1 / -1;
+}
+
+.follow-up-channel {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+	grid-row: 2;
+}
+
+.follow-up-channel--email {
+	grid-column: 1;
+}
+
+.follow-up-channel--sms {
+	grid-column: 2;
+	align-items: flex-end;
 	text-align: right;
 }
 
+.follow-up-channel--email + .follow-up-channel--sms {
+	border-left: 1px solid #cfe2f3;
+	padding-left: 12px;
+}
+
 .follow-up-section h3 {
+	text-align: center;
 	margin: 0;
 	color: #2563a6;
 }
