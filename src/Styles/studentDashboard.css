@@ -1030,6 +1030,7 @@ h1 {
 
 /* T-07: Expand All / Collapse All button */
 #expandAllBtn {
+	min-height: 44px;
 	background: #fff;
 	color: #17191c;
 	border: 1px solid #d5dce3;
@@ -1218,8 +1219,8 @@ h1 {
 	display: grid;
 	grid-template-columns: var(--student-columns);
 	align-items: center;
-	gap: 20px;
-	padding: 22px;
+	gap: clamp(12px, 1.5vw, 20px);
+	padding: clamp(16px, 1.8vw, 22px);
 }
 
 .student-table__head {
@@ -1377,7 +1378,7 @@ h1 {
 }
 
 /* Stack cards before the desktop columns become cramped. */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
 	.student-table {
 		border: 0;
 		background: transparent;
@@ -1449,9 +1450,7 @@ h1 {
 	}
 
 	.student-card__subtitle,
-	.student-card__identity .review-indicator,
-	.student-card__submissions,
-	.student-card__membership > strong {
+	.student-card__submissions {
 		display: none;
 	}
 
@@ -1497,6 +1496,21 @@ h1 {
 	.student-table .student-controls__sort {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	#sortStudents {
+		min-height: 44px;
+	}
+
+	.view-toggle button {
+		min-height: 40px;
+	}
+}
+
+@media (max-width: 420px) {
+	.student-table .student-controls__sort {
+		gap: 4px;
+		padding: 8px;
 	}
 }
 
