@@ -45,6 +45,21 @@ function hasCurrentCancellation(jotform) {
 	)
 }
 
+function buildSmsHref(phone, message) {
+	const number = String(phone ?? '')
+		.trim()
+		.replace(/[\s().-]/g, '')
+	const recipient = encodeURIComponent(number).replace(/^%2B/i, '+')
+
+	const isIOS =
+		/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+		(/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
+	const separator = isIOS ? '&' : '?'
+
+	return `sms:${recipient}${separator}body=${encodeURIComponent(message)}`
+}
+
 function renderStudentCard(student) {
 	const personal = student.personal || {}
 	const guardian = personal.guardian
@@ -112,7 +127,7 @@ function renderStudentCard(student) {
 					<div class="follow-up-channel follow-up-channel--sms">
 						<a
 							class="follow-up-button"
-							href="sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(followUpMessage)}"
+							href="${escapeHTML(buildSmsHref(phone, followUpMessage))}"
 							aria-label="Send text message to ${escapeHTML(phone)}"
 						>
 							Send Text
